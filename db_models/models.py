@@ -7,9 +7,10 @@ class Shop(SQLModel, table=True):
     name: str = Field(max_length=100)
     contact_number: str = Field(max_length=100)
     shop_logo: str = Field(sa_column=ImageField())
-    instagram_link: str = Field(max_length=1000)
-    facebook_link: str = Field(max_length=1000)
-    tiktok_link: str = Field(max_length=1000)
+    
+    instagram_link: str | None = Field(default=None, max_length=1000)
+    facebook_link: str | None = Field(default=None, max_length=1000)
+    tiktok_link: str | None = Field(default=None, max_length=1000)
 
 class User(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
