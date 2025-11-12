@@ -1,9 +1,11 @@
-from db_connection import get_session
-from services.shop import ShopCreate, ShopUpdate, get_shop, remove_shop_info, setup_shop, update_shop_info
+from db_connection import get_test_session
+from schemas.shop import ShopUpdate
+from schemas.shop import ShopCreate
+from services.shop import get_shop, remove_shop_info, setup_shop, update_shop_info
 
 
 def test_shop_services():
-    with get_session() as session:
+    with get_test_session() as session:
         shop_data = ShopCreate(
             name="Test Shop",
             contact_number="1234567890",

@@ -1,58 +1,10 @@
-from sqlmodel import SQLModel, Field, Session
-from fastapi import UploadFile , HTTPException, Form, Depends
+from sqlmodel import Session
+from fastapi import UploadFile , HTTPException
 from db_models.models import Shop
-from sqlalchemy_file import ImageField
 from pathlib import Path
 import shutil
-from typing import Annotated
 
-class ShopCreate(SQLModel):
-    name: str = Field(max_length=1000)
-    contact_number: str = Field(max_length=100)
-    instagram_link: str | None = Field(default=None, max_length=1000)
-    facebook_link: str | None = Field(default=None, max_length=1000)
-    tiktok_link: str | None = Field(default=None, max_length=1000)
-
-    @classmethod
-    def as_form(cls,
-                name: str = Form(), contact_number: str = Form(),
-                instagram_link: str | None = Form(None),
-                facebook_link: str | None = Form(None),
-                tiktok_link: str | None = Form(None)):
-        return cls(
-            name=name,
-            contact_number=contact_number,
-            instagram_link=instagram_link,
-            facebook_link=facebook_link,
-            tiktok_link=tiktok_link
-        )
-    
-shop_form = Annotated[ShopCreate, Depends(ShopCreate.as_form)]
-
-
-class ShopUpdate(SQLModel):
-    name: str | None = Field(default=None, max_length=1000)
-    contact_number: str | None = Field(default=None, max_length=100)
-    instagram_link: str | None = Field(default=None, max_length=1000)
-    facebook_link: str | None = Field(default=None, max_length=1000)
-    tiktok_link: str | None = Field(default=None, max_length=1000)
-
-    @classmethod
-    def as_form(cls, 
-                name: str| None = Form(None),
-                contact_number: str| None = Form(None),
-                instagram_link: str | None = Form(None),
-                facebook_link: str | None = Form(None),
-                tiktok_link: str | None = Form(None)
-                ):
-        return cls(
-            name=name,
-            contact_number=contact_number,
-            instagram_link=instagram_link,
-            facebook_link=facebook_link,
-            tiktok_link=tiktok_link
-        )
-shop_update_form = Annotated[ShopUpdate, Depends(ShopUpdate.as_form)]
+from schemas.shop import ShopUpdate, ShopCreate
 
 def setup_shop(shop_data: ShopCreate, shop_logo: UploadFile, session: Session) -> Shop:
     if not shop_logo.content_type.startswith("image/"):
