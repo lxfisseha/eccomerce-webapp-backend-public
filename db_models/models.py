@@ -1,6 +1,8 @@
 from sqlmodel import Field, SQLModel
 from sqlalchemy_file import ImageField
 import sqlalchemy as sa
+from enum import Enum
+from datetime import datetime
 
 class Shop(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
@@ -12,12 +14,26 @@ class Shop(SQLModel, table=True):
     facebook_link: str | None = Field(default=None, max_length=1000)
     tiktok_link: str | None = Field(default=None, max_length=1000)
 
+class Role(Enum):
+    admin = "admin"
+    customer = "customer"
+    seller = "seller"
+
+
 class User(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     full_name: str = Field(max_length=255)
     phone_number: str = Field(max_length=100)
     is_active: bool = Field(default=True)
+    role: Role | None = Field(sa_column=sa.Column(sa.Enum(Role), default=Role.customer))
+    is_verified: bool = Field(default=False)
+    created_at: datetime | None = Field(sa_column=sa.Column(sa.DateTime, server_default=sa.func.now()))
 
+class OTP(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="user.id")
+    otp_code: str = Field(max_length=10)
+    expires_at: datetime = Field(sa_column=sa.Column(sa.DateTime))
 
 class Product(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
