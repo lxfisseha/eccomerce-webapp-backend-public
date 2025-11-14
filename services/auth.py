@@ -11,7 +11,7 @@ from services.token import Token, TokenData, verify_access_token
 
 
 OAUTH2_SCHEME = security.OAuth2PasswordBearer(tokenUrl="token")
-
+hello = "hello"
 class UserCreate(SQLModel):
     full_name: str
     phone_number: str
