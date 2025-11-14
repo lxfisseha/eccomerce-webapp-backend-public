@@ -29,6 +29,14 @@ class User(SQLModel, table=True):
     is_verified: bool = Field(default=False)
     created_at: datetime | None = Field(sa_column=sa.Column(sa.DateTime, server_default=sa.func.now()))
 
+class Admin(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    username: str = Field(max_length=100, unique=True)
+    full_name: str = Field(max_length=255)
+    hashed_password: str = Field(max_length=255)
+
+
+
 class OTP(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     user_id: int = Field(foreign_key="user.id")

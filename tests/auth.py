@@ -1,10 +1,38 @@
-from services.auth import UserCreate, create_customer_account, get_user_by_phone, get_user_by_id
+from services.auth import UserCreate, create_customer_account, get_user_by_phone, get_user_by_id, AdminCreate, AdminLogin, create_admin_account, verify_admin_credentials, get_admin_by_id
 from db_models.models import OTP
 from sqlmodel import select
 from db_connection import get_test_session
 from services.otp import request_otp, verify_otp
-from services.token import generate_token, verify_access_token
+from services.token import generate_token, verify_access_token, generate_admin_token
 
+# def test_admin_signup():
+#     with get_test_session() as session:
+
+def test_admin_signup():
+    with get_test_session() as session:
+        user_data = AdminCreate(
+            full_name="Bernando silva",
+            username="Bersi",
+            password = "password"
+        )
+        new_admin = create_admin_account(user_data, session)
+        print("Created Admin:", new_admin)
+def test_admin_login():
+    with get_test_session() as session:
+        admin = verify_admin_credentials(AdminLogin(username="Bersi", password="password"),session)
+        print("Verified Admin: ", admin)
+        if admin:
+            token = generate_admin_token(admin)
+            print("Generated Token: ", token)
+
+            verified_token_data = verify_access_token(token)
+            print("Verified Token: ", verified_token_data)
+
+            verified_admin = get_admin_by_id(verified_token_data.id, session)
+            print("Logged in admin: ", verified_admin)
+
+# test_admin_signup()
+test_admin_login()
 
 
 def test_user_signup():
@@ -27,7 +55,7 @@ def test_user_signup():
         token = generate_token(new_user)
         print("Generated Token:", token)
 
-        verified_token = verify_access_token(token, session)
+        verified_token = verify_access_token(token)
         print("Verified Token Data:", verified_token,"\n\n\n")
 
         verified_user = get_user_by_id(verified_token.id, session)
@@ -53,11 +81,11 @@ def test_user_login():
 
         print("Generated Token:", token)
 
-        verified_token = verify_access_token(token, session)
+        verified_token = verify_access_token(token)
         print("Verified Token Data:", verified_token,"\n\n\n")
 
         verified_user = get_user_by_id(verified_token.id, session)
         print("Verified User from Token:", verified_user)
 
-test_user_signup()
-test_user_login()
+# test_user_signup()
+# test_user_login()

@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 from fastapi import HTTPException
 from pydantic import BaseModel
 
-from db_models.models import User
+from db_models.models import User,Admin
 from sqlmodel import Session
 import jwt
 
@@ -31,8 +31,16 @@ def generate_token(user: User)-> Token:
     token = Token(access_token=encoded_jwt, token_type="bearer")
     return token
 
+def generate_admin_token(admin:Admin):
+    data = TokenData(id=admin.id, full_name=admin.full_name)
+    to_encode = data.model_dump()
+    expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    to_encode.update({"exp": expire})
+    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    token = Token(access_token=encoded_jwt, token_type="bearer")
+    return token
 
-def verify_access_token(token: Token, session: Session) -> User:
+def verify_access_token(token: Token) -> User:
     try:
         payload = jwt.decode(token.access_token, SECRET_KEY, algorithms=[ALGORITHM])
         sub = payload.get("full_name")
