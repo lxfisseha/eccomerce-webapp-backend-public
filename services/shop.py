@@ -1,9 +1,9 @@
 from sqlmodel import Session
 from fastapi import UploadFile , HTTPException
-from db_models.models import Shop
 from pathlib import Path
 import shutil
 
+from db_models.models import Shop
 from schemas.shop import ShopUpdate, ShopCreate
 
 def setup_shop(shop_data: ShopCreate, shop_logo: UploadFile, session: Session) -> Shop:

@@ -4,7 +4,7 @@ from db_models.models import OTP
 from sqlmodel import select
 from db_connection import get_test_session
 from services.otp import request_otp, verify_otp
-from services.token import generate_token, verify_access_token, generate_admin_token
+from utils.token import generate_token, verify_access_token, generate_admin_token
 
 # def test_admin_signup():
 #     with get_test_session() as session:

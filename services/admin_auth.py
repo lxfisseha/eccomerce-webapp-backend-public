@@ -1,7 +1,7 @@
 from sqlmodel import SQLModel, Session, select
 from db_models.models import Admin, User
-from services.hash import get_password_hash, verify_password
-from services.token import Token, TokenData, verify_access_token
+from utils.hash import get_password_hash, verify_password
+from utils.token import Token, TokenData, verify_access_token
 from db_connection import SessionDep
 
 from fastapi import Depends, HTTPException, security

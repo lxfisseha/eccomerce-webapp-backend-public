@@ -1,14 +1,16 @@
 from fastapi import APIRouter
+
 from services.auth import UserUpdate, current_user_dep, UserCreate, \
     create_customer_account, get_user_by_phone,  update_customer, \
     delete_customer, UserPublic
 from db_connection import SessionDep
 from services.otp import request_otp, verify_otp
-from services.token import Token, generate_token
+from utils.token import Token, generate_token
 
 
 
 router = APIRouter()
+
 
 @router.post("/user/signup", response_model=UserPublic)
 def signup(user_data: UserCreate, session: SessionDep):

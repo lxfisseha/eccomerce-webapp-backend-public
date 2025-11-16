@@ -1,9 +1,9 @@
 from fastapi import HTTPException
 from datetime import datetime, timedelta
-from db_models.models import OTP, User
 from sqlmodel import Session, select
-
 import random
+
+from db_models.models import OTP, User
 
 
 def generate_otp(user_id: int, session: Session, validity_minutes: int = 5) -> OTP:

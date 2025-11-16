@@ -1,8 +1,9 @@
 from fastapi import APIRouter
+
 from services.admin_auth import AdminCreate, AdminLogin, AdminPublic, AdminUpdate, create_admin_account, current_admin_dep, delete_admin, update_admin, verify_admin_credentials
 from services.auth import UserPublic, UserUpdate, delete_customer, update_customer
 from db_connection import SessionDep
-from services.token import Token, generate_admin_token
+from utils.token import Token, generate_admin_token
 
 
 router = APIRouter()
