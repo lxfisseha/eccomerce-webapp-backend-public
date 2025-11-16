@@ -6,24 +6,22 @@ from db_connection import SessionDep
 
 from typing import Annotated
 
-from services.hash import get_password_hash, verify_password
 from services.token import Token, TokenData, verify_access_token
+from services.otp import request_otp
 
 
-OAUTH2_SCHEME = security.OAuth2PasswordBearer(tokenUrl="token")
-hello = "hello"
+OAUTH2_SCHEME = security.OAuth2PasswordBearer(tokenUrl="/user/token")
 class UserCreate(SQLModel):
     full_name: str
     phone_number: str
 
-class AdminCreate(SQLModel):
-    username: str
-    full_name: str
-    password: str
+class UserUpdate(SQLModel):
+    full_name: str | None = None
 
-class AdminLogin(SQLModel):
-    username: str
-    password: str
+class UserPublic(SQLModel):
+    id: int
+    full_name: str
+    role: Role
 
 async def get_current_user(token: Annotated[str, Depends(OAUTH2_SCHEME)], session: SessionDep) -> User:
     token_data: TokenData = verify_access_token(Token(access_token=token))
@@ -31,48 +29,14 @@ async def get_current_user(token: Annotated[str, Depends(OAUTH2_SCHEME)], sessio
 
     if user.is_active is False:
         raise HTTPException(status_code=400, detail="Inactive user")
-    if not user.full_name == token_data.full_name:
+    if user.is_verified is False:
+        raise HTTPException(status_code=400, detail="Unverified user")
+    if not token_data.role == "customer":
         raise HTTPException(status_code=400, detail="Couldn`t validate credentials")
-
     
     return user
 
-async def get_current_admin(token: Annotated[str, Depends(OAUTH2_SCHEME)], session: SessionDep)-> Admin:
-    token_data: TokenData = verify_access_token(Token(access_token=token))
-    admin: Admin = get_admin_by_id(token_data.id, session)
-    if not admin:
-        raise HTTPException(status_code=400, detail="Counldn`t validate credentials")
-    if token_data.full_name != admin.full_name:
-        raise HTTPException(status_code=400, detail="Counldn`t validate credentials")
-
-    return admin
-
 current_user_dep = Annotated[User, Depends(get_current_user)]
-current_admin_dep = Annotated[Admin, Depends(get_current_admin)]
-
-def create_admin_account(admin_data: AdminCreate, session: Session) -> Admin:
-    excisting_admin_stmnt = select(Admin).where(Admin.username == admin_data.username)
-    existing_admin = session.exec(excisting_admin_stmnt).first()
-    if existing_admin:
-        raise HTTPException(401, "Admin username already exists")
-    
-    new_admin = Admin.model_validate(admin_data, update={"hashed_password": get_password_hash(admin_data.password)})
-    session.add(new_admin)
-    session.commit()
-    session.refresh(new_admin)
-
-    return new_admin
-
-def verify_admin_credentials(admin_data: AdminLogin, session: Session) -> Admin | None:
-    admin_stmt = select(Admin).where(Admin.username == admin_data.username)
-    admin: Admin|None = session.exec(admin_stmt).first()
-    if not admin:
-        raise HTTPException(status_code=401, detail="Invalid credentials")
-    if not verify_password(admin_data.password, admin.hashed_password):
-        raise HTTPException(status_code=401, detail="Invalid credentials")
-    
-    return admin
-
 def create_customer_account(user_data: UserCreate, session: Session) -> User:
     existing_user_stmt = select(User).where(User.phone_number == user_data.phone_number)
     existing_user: User|None = session.exec(existing_user_stmt).first()
@@ -85,6 +49,46 @@ def create_customer_account(user_data: UserCreate, session: Session) -> User:
     session.refresh(new_user)
 
     return new_user
+
+def update_customer(user_id: int, user_data: UserUpdate, current_user: User | None, session: Session, current_admin:Admin|None = None)-> User:
+    user = session.get(User, user_id)
+    if not user:
+        print(user_id)
+        raise HTTPException(status_code=404, detail="User not found")
+
+    if not (current_user or current_admin):
+        raise HTTPException(status_code=401, detail="Not enough permission")
+    if current_user and not current_admin:
+        if user.id != current_user.id:
+            raise HTTPException(status_code=401, detail="Not enough permission")
+
+
+    user_data_dict = user_data.model_dump(exclude_unset=True)
+    for key, value in user_data_dict.items():
+        setattr(user, key, value)
+
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+
+    return user
+
+
+
+def delete_customer(user_id, current_user:User|None, session:Session, current_admin: Admin|None = None):
+    user = session.get(User, user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    if not (current_user or current_admin):
+        raise HTTPException(status_code=401, detail="Not enough permission")
+    if current_user and not current_admin:
+        if user.id != current_user.id:
+            raise HTTPException(status_code=401, detail="Not enough permission")
+
+    session.delete(user)
+    session.commit()
+    return True
 
 def get_user_by_phone(phone_number: str, session: Session) -> User | None:
     statement = select(User).where(User.phone_number == phone_number)
@@ -99,8 +103,3 @@ def get_user_by_id(user_id: int, session: Session) -> User | None:
         raise HTTPException(status_code=404, detail="User not found")
     return user
 
-def get_admin_by_id(admin_id: int, session: Session) -> User | None:
-    admin: Admin|None = session.get(Admin, admin_id)
-    if not admin:
-        raise HTTPException(status_code=404, detail="Admin not found")
-    return admin

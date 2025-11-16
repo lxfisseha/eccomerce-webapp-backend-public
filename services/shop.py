@@ -57,7 +57,8 @@ def update_shop_info(shop_id: int, shop_data: ShopUpdate, session: Session, shop
         
         shop.shop_logo = str(file_path.resolve())
     
-    shop_data_dict = shop_data.model_dump(exclude_unset=True)
+    shop_data_dict = shop_data.model_dump(exclude_unset=True, exclude_none=True)
+
     for key, value in shop_data_dict.items():
         setattr(shop, key, value)
     

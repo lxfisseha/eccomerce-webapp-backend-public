@@ -1,28 +1,27 @@
 from fastapi import APIRouter
-from services.auth import current_user_dep, AdminCreate,  UserCreate, \
-    create_customer_account, get_user_by_phone, verify_admin_credentials, \
-    create_admin_account, AdminLogin, current_admin_dep
+from services.auth import UserUpdate, current_user_dep, UserCreate, \
+    create_customer_account, get_user_by_phone,  update_customer, \
+    delete_customer, UserPublic
 from db_connection import SessionDep
-from db_models.models import User
 from services.otp import request_otp, verify_otp
-from services.token import Token, generate_token, generate_admin_token
+from services.token import Token, generate_token
 
 
 
 router = APIRouter()
 
-@router.post("/signup")
+@router.post("/user/signup", response_model=UserPublic)
 def signup(user_data: UserCreate, session: SessionDep):
     new_user = create_customer_account(user_data, session)
     return new_user
 
-@router.post("/request-otp")
+@router.post("/user/request-otp")
 def otp_request(session: SessionDep, phone_number: str):
     user = get_user_by_phone(phone_number, session)
     request_otp(user, session)
     return {"detail": "OTP sent successfully"}
 
-@router.post("/token")
+@router.post("/user/token")
 def request_token_by_otp_verification(session: SessionDep, phone_number: str, otp_code: str):
     user = get_user_by_phone(phone_number, session)
     if verify_otp(otp_code, user, session):
@@ -31,24 +30,19 @@ def request_token_by_otp_verification(session: SessionDep, phone_number: str, ot
     
     return {"detail": "OTP verification failed"}
 
-@router.get("/me")
+@router.get("/user/me", response_model=UserPublic)
 async def read_current_user (current_user: current_user_dep):
      return current_user
 
-@router.post("/admin/signup")
-def admin_signup(admin_data: AdminCreate, session: SessionDep):
-    new_admin = create_admin_account(admin_data, session)
-    return new_admin
+@router.put("/user/{user_id}", response_model=UserPublic)
+async def update_current_user(user_id: int, user_data: UserUpdate, current_user: current_user_dep, session: SessionDep):
+    user = update_customer(user_id, user_data, current_user, session)
+    return user
 
-@router.post("/admin/login")
-def admin_login(admin_data: AdminLogin, session:SessionDep):
-    admin = verify_admin_credentials(admin_data, session)
-    if admin:
-       token: Token = generate_admin_token(admin)
-       return {"detail": "Verified successfully", "token": token}
-    
-    return {"detail": "Verification failed"}
+@router.delete("/user/{user_id}")
+async def delete_current_user(user_id: int, current_user: current_user_dep, session: SessionDep):
+    if delete_customer(user_id, current_user, session):
+        return {"detail": "User deleted successfully"}
+    else:
+        return {"detail": "Failed to delete account"}
 
-@router.get("/admin/me")
-def read_current_admin(current_admin: current_admin_dep):
-    return current_admin

@@ -12,11 +12,11 @@ class ShopUpdate(SQLModel):
 
     @classmethod
     def as_form(cls,
-                name: str| None = Form(None),
-                contact_number: str| None = Form(None),
-                instagram_link: str | None = Form(None),
-                facebook_link: str | None = Form(None),
-                tiktok_link: str | None = Form(None)
+                name: str| None = Form(default=None),
+                contact_number: str| None = Form(default=None),
+                instagram_link: str | None = Form(default=None),
+                facebook_link: str | None = Form(default=None),
+                tiktok_link: str | None = Form(default=None)
                 ):
         return cls(
             name=name,

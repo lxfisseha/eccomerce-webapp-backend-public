@@ -1,4 +1,5 @@
-from services.auth import UserCreate, create_customer_account, get_user_by_phone, get_user_by_id, AdminCreate, AdminLogin, create_admin_account, verify_admin_credentials, get_admin_by_id
+from services.admin_auth import AdminCreate, AdminLogin, AdminUpdate, create_admin_account, delete_admin, get_admin_by_id, update_admin, verify_admin_credentials
+from services.auth import *
 from db_models.models import OTP
 from sqlmodel import select
 from db_connection import get_test_session
@@ -7,6 +8,40 @@ from services.token import generate_token, verify_access_token, generate_admin_t
 
 # def test_admin_signup():
 #     with get_test_session() as session:
+
+def test_admin_update():
+    with get_test_session() as session:
+        admin = get_admin_by_id(1, session)
+        print("Admin before update: ", admin )
+        admin = update_admin(admin.id, AdminUpdate(username="pepi", password="password"),admin, session)
+        print("Updated admin: ", admin )
+
+
+def test_customer_update():
+    with get_test_session() as session:
+        user = get_user_by_id(6, session)
+        print("User before update: ", user)
+        user = update_customer(user.id, UserUpdate(full_name="Erling Halland"), user, session)
+        print("Updated user: ", user)
+
+def test_customer_delete():
+    with get_test_session() as session:
+        user = get_user_by_id(5, session)
+        print("User before delete: ", user)
+        delete_customer(user.id, user,session)
+        print("User after delete: ", user)
+
+def test_admin_delete():
+    with get_test_session() as session:
+        admin = get_admin_by_id(1, session)
+        print("Admin before delete: ", admin)
+        if delete_admin(admin.id, admin, session):
+            print("Admin Deleted")
+        
+# test_admin_delete()
+test_customer_update()
+# test_customer_delete()
+
 
 def test_admin_signup():
     with get_test_session() as session:
@@ -32,7 +67,7 @@ def test_admin_login():
             print("Logged in admin: ", verified_admin)
 
 # test_admin_signup()
-test_admin_login()
+# test_admin_login()
 
 
 def test_user_signup():
