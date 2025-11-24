@@ -1,9 +1,9 @@
-from services.admin_auth import AdminCreate, AdminLogin, AdminUpdate, create_admin_account, delete_admin, get_admin_by_id, update_admin, verify_admin_credentials
+from services.auth_admin import AdminCreate, AdminLogin, AdminUpdate, create_admin_account, delete_admin, get_admin_by_id, update_admin, verify_admin_credentials
 from services.auth import *
 from db_models.models import OTP
 from sqlmodel import select
 from db_connection import get_test_session
-from services.otp import request_otp, verify_otp
+from services.auth_otp import request_otp, verify_otp
 from utils.token import generate_token, verify_access_token, generate_admin_token
 
 # def test_admin_signup():
@@ -38,16 +38,13 @@ def test_admin_delete():
         if delete_admin(admin.id, admin, session):
             print("Admin Deleted")
         
-# test_admin_delete()
-test_customer_update()
-# test_customer_delete()
 
 
 def test_admin_signup():
     with get_test_session() as session:
         user_data = AdminCreate(
-            full_name="Bernando silva",
-            username="Bersi",
+            full_name="Alexander",
+            username="alex",
             password = "password"
         )
         new_admin = create_admin_account(user_data, session)
@@ -66,8 +63,7 @@ def test_admin_login():
             verified_admin = get_admin_by_id(verified_token_data.id, session)
             print("Logged in admin: ", verified_admin)
 
-# test_admin_signup()
-# test_admin_login()
+
 
 
 def test_user_signup():
@@ -124,3 +120,10 @@ def test_user_login():
 
 # test_user_signup()
 # test_user_login()
+
+# test_admin_delete()
+# test_customer_update()
+# test_customer_delete()
+
+test_admin_signup()
+# test_admin_login()

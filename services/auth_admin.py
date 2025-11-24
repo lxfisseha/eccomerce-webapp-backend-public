@@ -27,7 +27,7 @@ class AdminLogin(SQLModel):
     username: str
     password: str
 
-OAUTH2_SCHEME = security.OAuth2PasswordBearer(tokenUrl="token")
+OAUTH2_SCHEME = security.OAuth2PasswordBearer(tokenUrl="admin/login")
 
 
 def get_admin_by_id(admin_id: int, session: Session) -> User | None:

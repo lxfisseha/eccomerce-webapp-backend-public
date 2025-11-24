@@ -1,12 +1,14 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from fastapi.security import OAuth2PasswordRequestForm
 
-from services.admin_auth import AdminCreate, AdminLogin, AdminPublic, AdminUpdate, create_admin_account, current_admin_dep, delete_admin, update_admin, verify_admin_credentials
+from services.auth_admin import AdminCreate, AdminLogin, AdminPublic, AdminUpdate, create_admin_account, current_admin_dep, delete_admin, update_admin, verify_admin_credentials
 from services.auth import UserPublic, UserUpdate, delete_customer, update_customer
 from db_connection import SessionDep
 from utils.token import Token, generate_admin_token
 
+from typing import Annotated
 
-router = APIRouter()
+router = APIRouter(tags=["adminenthication"])
 
 
 @router.post("/admin/signup", response_model=AdminPublic)
@@ -15,11 +17,11 @@ def admin_signup(admin_data: AdminCreate, session: SessionDep):
     return new_admin
 
 @router.post("/admin/login")
-def admin_login(admin_data: AdminLogin, session:SessionDep):
+def admin_login(form_data: Annotated[OAuth2PasswordRequestForm, Depends()], session:SessionDep):
+    admin_data = AdminLogin(username=form_data.username, password=form_data.password)
     admin = verify_admin_credentials(admin_data, session)
     if admin:
-       token: Token = generate_admin_token(admin)
-       return {"detail": "Verified successfully", "token": token}
+       return generate_admin_token(admin)
 
     return {"detail": "Verification failed"}
 

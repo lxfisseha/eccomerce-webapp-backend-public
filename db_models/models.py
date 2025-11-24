@@ -1,4 +1,4 @@
-from sqlmodel import Field, SQLModel
+from sqlmodel import Field, SQLModel, Relationship
 from sqlalchemy_file import ImageField
 import sqlalchemy as sa
 from enum import Enum
@@ -43,27 +43,43 @@ class OTP(SQLModel, table=True):
     otp_code: str = Field(max_length=10)
     expires_at: datetime = Field(sa_column=sa.Column(sa.DateTime))
 
+class ProductCategoryLink(SQLModel, table=True):
+    product_id: int = Field(foreign_key="product.id", primary_key=True)
+    category_id: int = Field(foreign_key="category.id", primary_key=True)
+
+
 class Product(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     name: str = Field(max_length=200)
     description: str = Field(max_length=1000)
-    price: float
+    price: float = Field(gt=0)
+    discount_percentage: float| None = Field(gt=0, lt=100, default=None)
 
-    created_at: str = Field(sa_column=sa.Column(sa.DateTime, server_default=sa.func.now())) 
+    admin_id: int = Field(foreign_key="admin.id")
+    created_at: str | None = Field(sa_column=sa.Column(sa.DateTime, server_default=sa.func.now()), default=None) 
 
+    images: list["ProductImage"] = Relationship(back_populates="product")
+    categories: list["Category"] = Relationship(link_model=ProductCategoryLink, back_populates="products")
+
+class ImageTags(Enum):
+    thumbnail = "thumbnail"
+    gallery = "gallery"
+    detail = "detail"
+    main = "main"
 class ProductImage(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     product_id: int = Field(foreign_key="product.id")
-    image_url: str = Field(sa_column=ImageField())
+    image_url: str | None = Field(sa_column=ImageField(), default=None)
+    tags: ImageTags = Field(sa_column=sa.Column(sa.Enum(ImageTags)), default=ImageTags.gallery)
 
+    product: "Product" = Relationship(back_populates="images")
+    
 class Category(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     name: str = Field(max_length=100)
     description: str = Field(max_length=500)
-
-class ProductCategoryLink(SQLModel, table=True):
-    product_id: int = Field(foreign_key="product.id", primary_key=True)
-    category_id: int = Field(foreign_key="category.id", primary_key=True)
+    
+    products: list["Product"] = Relationship(link_model=ProductCategoryLink, back_populates="categories")
 
 
 class Order(SQLModel, table=True):

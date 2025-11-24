@@ -1,7 +1,13 @@
 from fastapi import FastAPI
-from routes import shop as shop_routes, auth as auth_routes, admin as admin_routes
+from routes import shop, auth, admin, products , product_categories, product_images
+
 
 app = FastAPI()
-app.include_router(shop_routes.router)
-app.include_router(auth_routes.router)
-app.include_router(admin_routes.router)
+
+app.include_router(product_images.router)
+app.include_router(product_categories.router)
+app.include_router(products.router)
+
+app.include_router(shop.router)
+app.include_router(auth.router)
+app.include_router(admin.router)
