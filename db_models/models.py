@@ -8,7 +8,7 @@ class Shop(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     name: str = Field(max_length=100)
     contact_number: str = Field(max_length=100)
-    shop_logo: str = Field()
+    shop_logo: str| None = Field(default=None)
     
     instagram_link: str | None = Field(default=None, max_length=1000)
     facebook_link: str | None = Field(default=None, max_length=1000)

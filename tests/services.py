@@ -1,6 +1,6 @@
 from db_connection import get_test_session
-from schemas.shop import ShopUpdate
-from schemas.shop import ShopCreate
+from services.shop import ShopUpdate
+from services.shop import ShopCreate
 from services.shop import get_shop, remove_shop_info, setup_shop, update_shop_info
 
 

@@ -1,9 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, Form
 
 from services import shop as shop_services
 from db_connection import SessionDep
 from schemas import shop as shop_schemas
 from services.auth_admin import current_admin_dep
+
+from typing import Annotated
 
 
 router = APIRouter(tags=["shop"])
@@ -17,17 +19,18 @@ def read_shop(session: SessionDep, shop_id: int):
     return shop
 
 @router.post("/shop/")
-def create_shop(session: SessionDep, shop_data: shop_schemas.shop_form, shop_logo: UploadFile, current_admin: current_admin_dep):
+def create_shop(session: SessionDep, shop_data: Annotated[shop_schemas.ShopCreate, Form()], current_admin: current_admin_dep):
     if not current_admin:
         raise HTTPException(status_code=400, detail="Not enough permission")
-    shop = shop_services.setup_shop(shop_data, shop_logo, session)
+    shop = shop_services.setup_shop(shop_data, session)
     return shop
+    # return shop_data.shop_logo.size
 
 @router.put("/shop/{shop_id}")
-def update_shop(shop_id: int, shop_data: shop_schemas.shop_update_form, session: SessionDep, current_admin: current_admin_dep, shop_logo: UploadFile| None = None):
+def update_shop(shop_id: int, shop_data: Annotated[shop_services.ShopUpdate, Form()], session: SessionDep, current_admin: current_admin_dep):
     if not current_admin:
         raise HTTPException(status_code=400, detail="Not enough permission")
-    shop = shop_services.update_shop_info(shop_id,  shop_data, session, shop_logo=shop_logo)
+    shop = shop_services.update_shop_info(shop_id,  shop_data, session)
     if not shop:
         raise HTTPException(status_code=404, detail="Shop not found")
     return shop
