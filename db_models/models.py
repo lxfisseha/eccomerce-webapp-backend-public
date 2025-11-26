@@ -82,6 +82,17 @@ class Category(SQLModel, table=True):
     products: list["Product"] = Relationship(link_model=ProductCategoryLink, back_populates="categories")
 
 
+class Review(SQLModel, table=True):
+    id: int| None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="user.id")
+    product_id: int = Field(foreign_key="product.id")
+    
+    msg: str
+    rating: int = Field(sa_column=sa.Column(sa.Integer))
+    
+    created_at: str = Field(sa_column=sa.Column(sa.DateTime, server_default=sa.func.now()), default=None)
+
+
 class Order(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     user_id: int = Field(foreign_key="user.id")
@@ -106,14 +117,6 @@ class CartItem(SQLModel, table=True):
     cart_id: int = Field(foreign_key="cart.id")
     product_id: int = Field(foreign_key="product.id")
     quantity: int
-
-class Review(SQLModel, table=True):
-    id: int| None = Field(default=None, primary_key=True)
-    user_id: int = Field(foreign_key="user.id")
-    msg: str
-    created_at: str = Field(sa_column=sa.Column(sa.DateTime, server_default=sa.func.now())) 
-    rating: int = Field(sa_column=sa.Column(sa.Integer))
-    product_id: int = Field(foreign_key="product.id")
 
 class Inventory(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)

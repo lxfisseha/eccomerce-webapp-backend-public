@@ -52,9 +52,7 @@ def create_product(product_data: ProductCreate, current_admin: Admin, session:Se
     return product    
 
 
-def update_product(product_id, product_data: ProductUpdate, session:Session, current_admin: current_admin_dep) -> Product:
-    if not current_admin:
-        raise HTTPException(401, detail="Not enough permissions")
+def update_product(product_id, product_data: ProductUpdate, session:Session) -> Product:
     
     product = get_product_by_id(product_id, session)
     

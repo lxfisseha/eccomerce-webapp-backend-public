@@ -2,7 +2,6 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile, Form
 
 from services import shop as shop_services
 from db_connection import SessionDep
-from schemas import shop as shop_schemas
 from services.auth_admin import current_admin_dep
 
 from typing import Annotated
@@ -19,7 +18,7 @@ def read_shop(session: SessionDep, shop_id: int):
     return shop
 
 @router.post("/shop/")
-def create_shop(session: SessionDep, shop_data: Annotated[shop_schemas.ShopCreate, Form()], current_admin: current_admin_dep):
+def create_shop(session: SessionDep, shop_data: Annotated[shop_services.ShopCreate, Form()], current_admin: current_admin_dep):
     if not current_admin:
         raise HTTPException(status_code=400, detail="Not enough permission")
     shop = shop_services.setup_shop(shop_data, session)

@@ -41,7 +41,7 @@ def update_product_route(product_id: int, product_data: ProductUpdate, session: 
     if not current_admin:
         raise HTTPException(401, detail="Not enough permissions")
     
-    product = update_product(product_id, product_data, session, current_admin)
+    product = update_product(product_id, product_data, session)
     return product
 
 @router.delete("/{product_id}")

@@ -26,7 +26,7 @@ def test_update_product():
         admin = get_admin_by_id(4, session)
         product = get_product_by_id(1,session)
         print("Product before update: ", product)
-        product = update_product(1, product_data, session, admin)
+        product = update_product(1, product_data, session)
         print("Updated_product: ", product)
 
 def test_delete_product():
