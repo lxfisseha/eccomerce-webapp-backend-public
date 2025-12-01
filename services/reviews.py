@@ -3,8 +3,10 @@ from sqlmodel import SQLModel, Session, Field, select
 from fastapi import HTTPException, Form, UploadFile
 from services.products import get_product_by_id
 from db_models.models import User
+from sqlalchemy.orm import selectinload
 
 import shutil
+from datetime import datetime
 from pathlib import Path
 import os
 
@@ -21,6 +23,15 @@ class ReviewImageCreate(SQLModel):
     review_id: int = Form()
     images: list[UploadFile] = Form()
 
+class ReviewDetail(SQLModel):
+    id: int
+    user_id: int
+    product_id: int
+    msg: str
+    rating: int
+    created_at: datetime
+    images: list[ReviewImage] = []
+
 def create_review(review_data: ReviewCreate, user: User, session: Session) -> Review:
     if not get_product_by_id(review_data.product_id, session):
         raise HTTPException(404, "Product not found")
@@ -32,10 +43,12 @@ def create_review(review_data: ReviewCreate, user: User, session: Session) -> Re
     return review
 
 def get_review(review_id: int, session: Session) -> Review | None:
-    review = session.get(Review, review_id)
+    statement = select(Review).where(Review.id == review_id).options(selectinload(Review.images))
+    review = session.exec(statement).first()
     if not review:
         raise HTTPException(404, detail="Review not found")
-    return review
+    print(review)
+    return ReviewDetail.model_validate(review)
 
 def get_reviews_for_product(product_id: int, session: Session) -> list[Review]:
     statement = select(Review).where(Review.product_id == product_id)
