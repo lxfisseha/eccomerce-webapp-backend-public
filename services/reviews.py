@@ -1,8 +1,12 @@
-from db_models.models import Review
+from db_models.models import Review, ReviewImage
 from sqlmodel import SQLModel, Session, Field, select
-from fastapi import HTTPException
+from fastapi import HTTPException, Form, UploadFile
 from services.products import get_product_by_id
 from db_models.models import User
+
+import shutil
+from pathlib import Path
+import os
 
 class ReviewCreate(SQLModel):
     product_id: int = Field(foreign_key="product.id")
@@ -12,6 +16,10 @@ class ReviewCreate(SQLModel):
 class ReviewUpdate(SQLModel):
     rating: int | None = Field(default=None, lt=6, gt=0)
     msg: str | None = Field(default=None)
+
+class ReviewImageCreate(SQLModel):
+    review_id: int = Form()
+    images: list[UploadFile] = Form()
 
 def create_review(review_data: ReviewCreate, user: User, session: Session) -> Review:
     if not get_product_by_id(review_data.product_id, session):
@@ -50,5 +58,66 @@ def delete_review(review_id: int, user: User, session: Session) -> bool:
     session.delete(review)
     if not review.user_id == user.id:
         raise HTTPException(403, detail="Not enough permissions to delete this review")
+    session.commit()
+    return True
+
+def save_image(image:UploadFile, dest_dir:str, file_name: str) -> str:
+    save_dir = Path(dest_dir)
+    save_dir.mkdir(parents=True, exist_ok=True)
+
+    file_path = save_dir / file_name
+
+    with file_path.open("wb") as buffer:
+        shutil.copyfileobj(image.file, buffer)
+
+    return str(file_path.resolve())
+
+def delete_file(file_path: str):
+    if os.path.isfile(file_path):
+        os.remove(file_path)
+        return True
+    return False
+
+def add_image_to_review(image_data: ReviewImageCreate,current_user: User, session: Session) -> ReviewImage:
+    review = get_review(image_data.review_id, session)
+    if not review.user_id == current_user.id:
+        raise HTTPException(403, detail="Not enough permissions to add image to this review")
+    
+    review_images = []
+    for image_file in image_data.images:
+        if not image_file.content_type.startswith("image/"):
+            raise HTTPException(status_code=400, detail="Invalid image file")
+        if image_file.size > 1024 * 1024:
+            raise HTTPException(status_code=400, detail="Image size exceeds 1 MB limit")
+        
+        review_image = ReviewImage(review_id=review.id, image_url=None)
+
+        session.add(review_image)
+        session.commit()
+        session.refresh(review_image)
+
+        new_file_name = str(review_image.id) + os.path.splitext(image_file.filename)[1]
+
+        file_path = save_image(image_file, "uploads/review_images", new_file_name)
+        review_image.image_url = file_path
+        session.add(review_image)
+        session.commit()
+        session.refresh(review_image)
+        review_images.append(review_image)
+
+    return review_images
+
+def delete_review_image(review_image_id: int,current_user: User, session: Session) -> bool:
+    review_image = session.get(ReviewImage, review_image_id)
+    if not review_image:
+        raise HTTPException(404, detail="Review image not found")
+
+    if not review_image.review.user_id == current_user.id:
+        raise HTTPException(403, detail="Not enough permissions to delete this review image")
+   
+    if not delete_file(review_image.image_url):
+        raise HTTPException(500, detail="Failed to delete image file")
+
+    session.delete(review_image)
     session.commit()
     return True

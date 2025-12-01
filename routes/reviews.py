@@ -1,8 +1,11 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Form
 from services.reviews import ReviewCreate, ReviewUpdate, Review, \
-    get_review, get_reviews_for_product, create_review, update_review, delete_review
+    get_review, get_reviews_for_product, create_review, update_review, delete_review, \
+    ReviewImageCreate, add_image_to_review, delete_review_image
 from db_connection import SessionDep
 from services.auth import current_user_dep
+
+from typing import Annotated
 
 
 router  = APIRouter(prefix="/reviews", tags=["Reviews"])
@@ -33,3 +36,15 @@ def delete_review_route(review_id: int, current_user: current_user_dep, session:
         return {"detail": "Review deleted successfully"}
     else:
         return {"detail": "Failed to delete review"}
+
+@router.post("/images/")
+def add_image_to_review_route(image_data: Annotated[ReviewImageCreate, Form()], current_user: current_user_dep, session: SessionDep):
+    review_images = add_image_to_review(image_data, current_user, session)
+    return review_images
+
+@router.delete("/images/{review_image_id}")
+def delete_review_image_route(review_image_id: int, current_user: current_user_dep, session: SessionDep):
+    if delete_review_image(review_image_id, current_user, session):
+        return {"detail": "Review image deleted successfully"}
+    else:
+        return {"detail": "Failed to delete review image"}

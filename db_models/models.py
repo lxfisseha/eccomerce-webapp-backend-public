@@ -90,8 +90,15 @@ class Review(SQLModel, table=True):
     msg: str
     rating: int = Field(sa_column=sa.Column(sa.Integer))
     
+    images: list["ReviewImage"] = Relationship(back_populates="review")
     created_at: str = Field(sa_column=sa.Column(sa.DateTime, server_default=sa.func.now()), default=None)
 
+class ReviewImage(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    review_id: int = Field(foreign_key="review.id")
+    image_url: str | None = Field(sa_column=ImageField(), default=None)
+
+    review: "Review" = Relationship(back_populates="images")
 
 class Order(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)

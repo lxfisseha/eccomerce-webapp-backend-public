@@ -38,8 +38,8 @@ def create_product_images(image_data: ProductImageCreate, session: Session, curr
     for image in image_data.images:
         if not image.content_type.startswith("image/"):
             raise HTTPException(status_code=400, detail="Invalid image file")
-        if image.size > 1000 * 1024:
-            raise HTTPException(status_code=400, detail="Image file too large")
+        if image.size > 1024 * 1024:
+            raise HTTPException(status_code=400, detail="Image size exceeds 1 MB limit")
 
         product_image = ProductImage(product_id=product.id, image_url=None, tags=image_data.tags)
 
