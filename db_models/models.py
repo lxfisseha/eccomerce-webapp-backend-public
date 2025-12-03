@@ -121,9 +121,11 @@ class Cart(SQLModel, table=True):
 
 class CartItem(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
-    cart_id: int = Field(foreign_key="cart.id")
+    cart_id: int = Field(foreign_key="cart.id") #add on delete cascade
     product_id: int = Field(foreign_key="product.id")
     quantity: int
+
+    cart: "Cart" = Relationship()
 
 class Inventory(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)

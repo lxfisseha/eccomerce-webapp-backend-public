@@ -53,7 +53,7 @@ async def update_user(user_id: int, user_data: UserUpdate, current_admin: curren
 
 
 @router.delete("/admin/delete-customer/{user_id}")
-async def delete_current_admin(user_id: int, current_admin: current_admin_dep, session: SessionDep):
+async def delete_customer(user_id: int, current_admin: current_admin_dep, session: SessionDep):
     if delete_customer(user_id, None, session, current_admin=current_admin):
         return {"detail": "User deleted successfully"}
     else:
