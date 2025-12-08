@@ -100,19 +100,26 @@ class ReviewImage(SQLModel, table=True):
 
     review: "Review" = Relationship(back_populates="images")
 
+class PaymentMethod(Enum):
+    bank_transfer = "bank_transfer"
+    cash_on_delivery = "cash_on_delivery"
 class Order(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     user_id: int = Field(foreign_key="user.id")
     total_amount: float
     status: str = Field(max_length=50)
-    created_at: str = Field(sa_column=sa.Column(sa.DateTime, server_default=sa.func.now())) 
+    payment_method: PaymentMethod = Field(sa_column=sa.Column(sa.Enum(PaymentMethod)), default=PaymentMethod.cash_on_delivery)
+    created_at: datetime | None = Field(sa_column=sa.Column(sa.DateTime, server_default=sa.func.now()),default=None) 
     
+    items: list["OrderItem"] = Relationship(back_populates="order")
 class OrderItem(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     order_id: int = Field(foreign_key="order.id")
     product_id: int = Field(foreign_key="product.id")
     quantity: int
     price_per_item: float
+
+    order: Order = Relationship(back_populates="items")
 
 class Cart(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
