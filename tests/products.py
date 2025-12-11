@@ -80,10 +80,9 @@ def test_delete_catagory():
 def test_update_category():
     with get_test_session() as session:
         category_data = CategoryUpdate(description="Various kinds of shoes")
-        admin = get_admin_by_id(1, session)
         category = get_category_by_id(1,session)
         print("Category before update: ", category)
-        category = update_category(1, category_data, session, admin)
+        category = update_category(1, category_data, session)
         print("Updated_category: ", category)
 
 
@@ -109,7 +108,7 @@ def test_get_products():
     with get_test_session() as session:
         admin = get_admin_by_id(1,session)
         filter_params = FilterParams(min_price=10, max_price=20, skip=0,)
-        products = get_products(filter_params, session, admin)
+        products = get_products(filter_params, session)
         print("Filtered products: ", products)
 
 

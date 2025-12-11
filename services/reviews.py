@@ -1,4 +1,4 @@
-from db_models.models import Review, ReviewImage
+from db_models.models import Admin, Review, ReviewImage
 from sqlmodel import SQLModel, Session, Field, select
 from fastapi import HTTPException, Form, UploadFile
 from services.products import get_product_by_id
@@ -13,7 +13,7 @@ import os
 class ReviewCreate(SQLModel):
     product_id: int = Field(foreign_key="product.id")
     rating: int = Field(lt=6, gt=0)
-    msg: str
+    msg: str | None = Field(default=None)
 
 class ReviewUpdate(SQLModel):
     rating: int | None = Field(default=None, lt=6, gt=0)
@@ -27,7 +27,7 @@ class ReviewDetail(SQLModel):
     id: int
     user_id: int
     product_id: int
-    msg: str
+    msg: str | None = None
     rating: int
     created_at: datetime
     images: list[ReviewImage] = []
@@ -56,7 +56,9 @@ def get_reviews_for_product(product_id: int, session: Session) -> list[Review]:
     return reviews
 
 def update_review(review_id: int, review_data: ReviewUpdate, user: User, session: Session) -> Review | None:
-    review = get_review(review_id, session)
+    review = session.get(Review, review_id)
+    if not review:
+        raise HTTPException(404, detail="Review not found")
     if not review.user_id == user.id:
         raise HTTPException(403, detail="Not enough permissions to update this review")
     for key, value in review_data.model_dump(exclude_unset=True).items():
@@ -64,12 +66,12 @@ def update_review(review_id: int, review_data: ReviewUpdate, user: User, session
     session.add(review)
     session.commit()
     session.refresh(review)
-    return review
+    return get_review(review.id, session)
 
-def delete_review(review_id: int, user: User, session: Session) -> bool:
+def delete_review(review_id: int, user: User, session: Session, admin: Admin = None) -> bool:
     review = get_review(review_id, session)
     session.delete(review)
-    if not review.user_id == user.id:
+    if not review.user_id == user.id and not admin:
         raise HTTPException(403, detail="Not enough permissions to delete this review")
     session.commit()
     return True
@@ -91,7 +93,7 @@ def delete_file(file_path: str):
         return True
     return False
 
-def add_image_to_review(image_data: ReviewImageCreate,current_user: User, session: Session) -> ReviewImage:
+def add_image_to_review(image_data: ReviewImageCreate, current_user: User, session: Session) -> ReviewImage:
     review = get_review(image_data.review_id, session)
     if not review.user_id == current_user.id:
         raise HTTPException(403, detail="Not enough permissions to add image to this review")
@@ -120,7 +122,7 @@ def add_image_to_review(image_data: ReviewImageCreate,current_user: User, sessio
 
     return review_images
 
-def delete_review_image(review_image_id: int,current_user: User, session: Session) -> bool:
+def delete_review_image(review_image_id: int, current_user: User, session: Session) -> bool:
     review_image = session.get(ReviewImage, review_image_id)
     if not review_image:
         raise HTTPException(404, detail="Review image not found")

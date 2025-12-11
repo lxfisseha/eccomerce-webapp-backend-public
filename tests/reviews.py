@@ -21,7 +21,7 @@ def test_review_service():
 
         print("Fetched review: ", get_reviews_for_product(product.id, session))
 
-        if delete_review(review.id, session):
+        if delete_review(review.id,user, session):
             print("Review deleted successfully")
         else:
             print("Failed to delete review")

@@ -12,7 +12,7 @@ router = APIRouter(tags=["adminenthication"])
 
 
 @router.post("/admin/signup", response_model=AdminPublic)
-def admin_signup(admin_data: AdminCreate, session: SessionDep):
+def admin_signup(admin_data: AdminCreate, current_admin: current_admin_dep, session: SessionDep):
     new_admin = create_admin_account(admin_data, session)
     return new_admin
 
@@ -24,7 +24,6 @@ def admin_login(form_data: Annotated[OAuth2PasswordRequestForm, Depends()], sess
        return generate_admin_token(admin)
 
     return {"detail": "Verification failed"}
-
 
 
 @router.get("/admin/me", response_model=AdminPublic)
@@ -39,8 +38,8 @@ async def update_admin_route(admin_id, admin_data: AdminUpdate, current_admin: c
 
 
 @router.delete("/admin/{admin_id}")
-async def delete_admin_route(admin_id, current_admin: current_admin_dep, session: SessionDep):
-    if delete_admin(admin_id, current_admin, session):
+async def delete_admin_route(admin_id, session: SessionDep, current_admin: current_admin_dep):
+    if delete_admin(admin_id, session):
         return {"detail": "Admin deleted successfully"}
     else:
         return {"detail": "Failed to delete Admin"}

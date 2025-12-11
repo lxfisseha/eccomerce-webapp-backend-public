@@ -87,7 +87,7 @@ class Review(SQLModel, table=True):
     user_id: int = Field(foreign_key="user.id")
     product_id: int = Field(foreign_key="product.id")
     
-    msg: str
+    msg: str | None = Field(default=None)
     rating: int = Field(sa_column=sa.Column(sa.Integer))
     
     images: list["ReviewImage"] = Relationship(back_populates="review")

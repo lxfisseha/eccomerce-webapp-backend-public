@@ -28,9 +28,7 @@ def create_category(category_data: CategoryCreate, session:Session)-> Category:
     return category
 
 
-def update_category(category_id: int, category_data: CategoryUpdate, session: Session, current_admin: current_admin_dep) -> Category:
-    if not current_admin:
-        raise HTTPException(401, detail="Not enough permissions")
+def update_category(category_id: int, category_data: CategoryUpdate, session: Session) -> Category:
     category: Category = session.get(Category, category_id)
     if not category:
         raise HTTPException(404, detail="Category not found")
@@ -46,9 +44,7 @@ def update_category(category_id: int, category_data: CategoryUpdate, session: Se
     return category
 
 
-def delete_category(category_id: int,  session: Session, current_admin: current_admin_dep):
-    if not current_admin:
-        raise HTTPException(401, detail="Not enough permissions")
+def delete_category(category_id: int,  session: Session):
     category: Category = session.get(Category, category_id)
     if not category:
         raise HTTPException(404, detail="Category not found")
@@ -85,7 +81,7 @@ def link_product_to_categories(product_id:int, category_ids: list[int], session:
     return links
 
 
-def unlink_product_from_category(product_id:int, category_id: int, session:Session,):
+def unlink_product_from_category(product_id:int, category_id: int, session:Session)-> bool:
     link_stmnt = select(ProductCategoryLink).\
         where(ProductCategoryLink.category_id == category_id and ProductCategoryLink.product_id == product_id)
 

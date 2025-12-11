@@ -35,7 +35,7 @@ def test_admin_delete():
     with get_test_session() as session:
         admin = get_admin_by_id(1, session)
         print("Admin before delete: ", admin)
-        if delete_admin(admin.id, admin, session):
+        if delete_admin(admin.id, session):
             print("Admin Deleted")
         
 

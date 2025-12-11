@@ -42,16 +42,10 @@ def create_cart(session: Session, current_user: User) -> Cart:
     session.refresh(new_cart)
     return new_cart
 
-def add_item_to_cart(session: Session,current_user: User, item_data: CartItemCreate) -> CartItem:
+def add_item_to_cart(session: Session, current_user: User, item_data: CartItemCreate) -> CartItem:
     cart = session.exec(select(Cart).where(Cart.user_id == current_user.id)).first()
     if not cart:
         cart = create_cart(session, current_user)
-    
-    if cart.user_id != current_user.id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You do not have permission to modify this cart."
-        )
     
     existing_item = session.exec(
         select(CartItem).where(

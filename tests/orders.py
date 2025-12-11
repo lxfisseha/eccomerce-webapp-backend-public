@@ -21,7 +21,7 @@ def test_crud_order():
             order.id, OrderUpdate(status="shipped"),session, get_user_by_id(1, session));
         print("Updated order: ", updated_order)
 
-        fetched_order = get_order_by_id(order.id, session)
+        fetched_order = get_order_by_id(order.id, session, user)
         print("Fetched order: ", fetched_order)
 
 

@@ -56,11 +56,13 @@ def create_order(order_data:OrderCreate, session: Session, current_user: User) -
     session.refresh(new_order)
     return new_order
 
-def get_order_by_id(order_id:int, session:Session) -> Order:
+def get_order_by_id(order_id:int, session:Session, current_user: User) -> Order:
     statement = select(Order).where(Order.id == order_id).options(selectinload(Order.items))
     order = session.exec(statement).first()
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
+    if not order.user_id == current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized to view this order")
     
     return OrderDetail.model_validate(order)
 

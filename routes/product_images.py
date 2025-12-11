@@ -15,14 +15,11 @@ router = APIRouter(
 
 @router.post("/", response_model=list[ProductImage])
 def upload_product_images_route(image_data: Annotated[ProductImageCreate, Form()], session: SessionDep, current_admin: current_admin_dep):
-    images = create_product_images(image_data, session, current_admin)
+    images = create_product_images(image_data, session)
     return images
 
 @router.delete("/{image_id}")
 def delete_product_image_route(image_id: int, session: SessionDep, current_admin: current_admin_dep):
-    if not current_admin:
-        raise HTTPException(401, detail="Not enough permissions")
-
     if remove_product_images(image_id, session):    
         return {"detail": "Product image deleted"}
     else: 

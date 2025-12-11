@@ -53,7 +53,6 @@ def create_product(product_data: ProductCreate, current_admin: Admin, session:Se
 
 
 def update_product(product_id, product_data: ProductUpdate, session:Session) -> Product:
-    
     product = get_product_by_id(product_id, session)
     
     product_data_dict = product_data.model_dump(exclude_unset=True)
@@ -84,10 +83,7 @@ def get_product_by_id(product_id: int, session:Session)->Product:
     return product
 
 
-def get_products(filter_params: FilterParams, session:Session, current_admin: current_admin_dep):
-    if not current_admin:
-        raise HTTPException(401, detail="Not enough permissions")
-    
+def get_products(filter_params: FilterParams, session:Session) -> list[Product]:
     statement = select(Product)
     if filter_params.search:
             search_pattern = f"%{filter_params.search}%"
@@ -121,7 +117,4 @@ def get_product_details(product_id: int, session:Session):
     if not product:
         raise HTTPException(404,"Product not found")
     
-
-    
     return ProductDetail.model_validate(product)
-

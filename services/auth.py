@@ -34,6 +34,7 @@ async def get_current_user(token: Annotated[str, Depends(OAUTH2_SCHEME)], sessio
     return user
 
 current_user_dep = Annotated[User, Depends(get_current_user)]
+
 def create_customer_account(user_data: UserCreate, session: Session) -> User:
     existing_user_stmt = select(User).where(User.phone_number == user_data.phone_number)
     existing_user: User|None = session.exec(existing_user_stmt).first()
@@ -53,8 +54,6 @@ def update_customer(user_id: int, user_data: UserUpdate, current_user: User | No
         print(user_id)
         raise HTTPException(status_code=404, detail="User not found")
 
-    if not (current_user or current_admin):
-        raise HTTPException(status_code=401, detail="Not enough permission")
     if current_user and not current_admin:
         if user.id != current_user.id:
             raise HTTPException(status_code=401, detail="Not enough permission")
@@ -77,8 +76,6 @@ def delete_customer(user_id, current_user:User|None, session:Session, current_ad
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     
-    if not (current_user or current_admin):
-        raise HTTPException(status_code=401, detail="Not enough permission")
     if current_user and not current_admin:
         if user.id != current_user.id:
             raise HTTPException(status_code=401, detail="Not enough permission")
@@ -99,4 +96,3 @@ def get_user_by_id(user_id: int, session: Session) -> User | None:
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     return user
-

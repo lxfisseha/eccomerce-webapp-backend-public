@@ -97,12 +97,10 @@ def update_admin(admin_id:int, admin_data:AdminUpdate, current_admin:Admin, sess
     return admin
 
 
-def delete_admin(admin_id, current_admin:Admin, session:Session):
+def delete_admin(admin_id, session:Session):
     admin = session.get(Admin, admin_id)
     if not admin:
         raise HTTPException(status_code=404, detail="User not found")
-    if not current_admin:
-        raise HTTPException(status_code=401, detail="Not enough permission")
 
     session.delete(admin)
     session.commit()

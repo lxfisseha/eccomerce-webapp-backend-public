@@ -29,10 +29,7 @@ def save_image(image:UploadFile, dest_dir:str, file_name: str) -> str:
     return str(file_path.resolve())
 
 
-def create_product_images(image_data: ProductImageCreate, session: Session, current_admin: current_admin_dep) -> ProductImage:
-    if not current_admin:
-        raise HTTPException(401, detail="Not enough permissions")
-
+def create_product_images(image_data: ProductImageCreate, session: Session) -> ProductImage:
     product_images = []
     product: Product = get_product_by_id(image_data.product_id, session)
     for image in image_data.images:
@@ -69,7 +66,6 @@ def delete_file(file_path: str):
 
 
 def remove_product_images(product_image_id: int, session: Session) -> bool:
-
     product_image = session.get(ProductImage, product_image_id)
     if not product_image:
         raise HTTPException(404, detail="Product image not found")

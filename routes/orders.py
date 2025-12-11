@@ -36,5 +36,5 @@ def change_order_payment_method_route(order_id:int, payment_method : Annotated[P
 
 @router.get("/{order_id}")
 def get_order_detail(order_id:int, session:SessionDep, current_user: current_user_dep):
-    order = get_order_by_id(order_id, session)
+    order = get_order_by_id(order_id, session, current_user)
     return order
