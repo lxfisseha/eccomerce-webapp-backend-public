@@ -1,20 +1,16 @@
-from fastapi import APIRouter, HTTPException, Body
+from typing import Annotated
+
+from fastapi import APIRouter, Body, HTTPException
 
 from db_connection import SessionDep
-from services.product_categories import (
-    CategoryUpdate,
-    Category,
-    CategoryCreate,
-    get_product_categories,
-    create_category,
-    update_category,
-    delete_category,
-    link_product_to_category,
-    unlink_product_from_category,
-    LinkProductCategory,
-)
 from services.auth_admin import current_admin_dep, current_admin_or_user_dep
-from typing import Annotated
+from services.product_categories import (Category, CategoryCreate,
+                                         CategoryUpdate, LinkProductCategory,
+                                         create_category, delete_category,
+                                         get_product_categories,
+                                         link_product_to_category,
+                                         unlink_product_from_category,
+                                         update_category)
 
 router = APIRouter(prefix="/categories", tags=["product_categories"])
 

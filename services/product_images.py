@@ -1,14 +1,13 @@
-from fastapi import HTTPException, UploadFile, Form
-
+import os
 import shutil
 from pathlib import Path
-import os
 
-from db_models.models import Product, ProductImage, ImageTags
+from fastapi import Form, HTTPException, UploadFile
+from sqlmodel import Session, SQLModel
+
+from db_models.models import ImageTags, Product, ProductImage
 from services.auth_admin import current_admin_dep
 from services.products import get_product_by_id
-
-from sqlmodel import Session, SQLModel
 
 
 class ProductImageCreate(SQLModel):

@@ -1,7 +1,8 @@
-from fastapi import HTTPException
-from datetime import datetime, timedelta
-from sqlmodel import Session, select
 import random
+from datetime import datetime, timedelta
+
+from fastapi import HTTPException
+from sqlmodel import Session, select
 
 from db_models.models import OTP, User
 

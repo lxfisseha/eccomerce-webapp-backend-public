@@ -1,17 +1,13 @@
-from fastapi import APIRouter, HTTPException, Form
-
-from db_connection import SessionDep
-from services.product_images import (
-    ProductImage,
-    ProductImageCreate,
-    create_product_images,
-    remove_product_images,
-    ProductImageResponse,
-)
-from services.auth_admin import current_admin_dep
-
 from typing import Annotated
 
+from fastapi import APIRouter, Form, HTTPException
+
+from db_connection import SessionDep
+from services.auth_admin import current_admin_dep
+from services.product_images import (ProductImage, ProductImageCreate,
+                                     ProductImageResponse,
+                                     create_product_images,
+                                     remove_product_images)
 
 router = APIRouter(prefix="/product-images", tags=["product_images"])
 

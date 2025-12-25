@@ -1,11 +1,11 @@
-from sqlmodel import Session, SQLModel, select
-from fastapi import HTTPException, Depends, security
 from typing import Annotated
 
-from db_connection import SessionDep
-from db_models.models import User, Role, Admin
-from utils.token import Token, TokenData, verify_access_token
+from fastapi import Depends, HTTPException, security
+from sqlmodel import Session, SQLModel, select
 
+from db_connection import SessionDep
+from db_models.models import Admin, Role, User
+from utils.token import Token, TokenData, verify_access_token
 
 OAUTH2_SCHEME = security.OAuth2PasswordBearer(tokenUrl="/user/token")
 

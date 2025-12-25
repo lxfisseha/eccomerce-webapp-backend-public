@@ -1,10 +1,9 @@
 from logging.config import fileConfig
 
-from sqlalchemy import engine_from_config
-from sqlalchemy import pool
+from sqlalchemy import engine_from_config, pool
 from sqlmodel import SQLModel
-from alembic import context
 
+from alembic import context
 from db_models.models import *
 
 # this is the Alembic Config object, which provides

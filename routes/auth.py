@@ -1,20 +1,13 @@
-from fastapi import APIRouter, Body
 from typing import Annotated
 
-from services.auth import (
-    UserUpdate,
-    current_user_dep,
-    UserCreate,
-    create_customer_account,
-    get_user_by_phone,
-    update_customer,
-    delete_customer,
-    UserPublic,
-)
+from fastapi import APIRouter, Body
+
 from db_connection import SessionDep
+from services.auth import (UserCreate, UserPublic, UserUpdate,
+                           create_customer_account, current_user_dep,
+                           delete_customer, get_user_by_phone, update_customer)
 from services.auth_otp import request_otp, verify_otp
 from utils.token import Token, generate_token
-
 
 router = APIRouter(tags=["authenthication"])
 

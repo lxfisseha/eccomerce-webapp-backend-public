@@ -1,7 +1,9 @@
-from sqlmodel import SQLModel, Session
-from fastapi import UploadFile, HTTPException, Form
+import os
+import shutil
 from pathlib import Path
-import shutil, os
+
+from fastapi import Form, HTTPException, UploadFile
+from sqlmodel import Session, SQLModel
 
 from db_models.models import Shop
 

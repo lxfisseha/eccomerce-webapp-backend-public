@@ -1,6 +1,7 @@
-from sqlmodel import create_engine, Session
 from typing import Annotated
+
 from fastapi import Depends
+from sqlmodel import Session, create_engine
 
 DATABASE_URL = "sqlite:///./eccomerce.db"
 engine = create_engine(DATABASE_URL)

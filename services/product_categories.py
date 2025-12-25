@@ -1,8 +1,8 @@
 from fastapi import HTTPException
-from sqlmodel import SQLModel, Session, select
+from sqlmodel import Session, SQLModel, select
 
 from db_models.models import Category, Product, ProductCategoryLink
-from services.auth_admin import current_admin_dep, Session
+from services.auth_admin import Session, current_admin_dep
 
 
 class CategoryCreate(SQLModel):

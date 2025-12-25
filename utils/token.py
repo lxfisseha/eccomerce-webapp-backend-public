@@ -1,9 +1,10 @@
 from datetime import datetime, timedelta
+
+import jwt
 from fastapi import HTTPException
 from pydantic import BaseModel
 
-from db_models.models import User, Admin
-import jwt
+from db_models.models import Admin, User
 
 
 class Token(BaseModel):

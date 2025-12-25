@@ -1,18 +1,11 @@
 from fastapi import APIRouter, Body
-from services.cart import (
-    CartItemCreate,
-    create_cart,
-    add_item_to_cart,
-    get_cart_details,
-    remove_item_from_cart,
-    delete_cart,
-    update_cart_item_quantity,
-    list_carts,
-)
-from db_connection import SessionDep
 
+from db_connection import SessionDep
 from services.auth import current_user_dep
 from services.auth_admin import current_admin_dep
+from services.cart import (CartItemCreate, add_item_to_cart, create_cart,
+                           delete_cart, get_cart_details, list_carts,
+                           remove_item_from_cart, update_cart_item_quantity)
 
 router = APIRouter(prefix="/cart", tags=["Cart"])
 

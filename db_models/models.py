@@ -1,8 +1,9 @@
-from sqlmodel import Field, SQLModel, Relationship
-from sqlalchemy_file import ImageField
-import sqlalchemy as sa
-from enum import Enum
 from datetime import datetime
+from enum import Enum
+
+import sqlalchemy as sa
+from sqlalchemy_file import ImageField
+from sqlmodel import Field, Relationship, SQLModel
 
 
 class Shop(SQLModel, table=True):

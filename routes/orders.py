@@ -1,19 +1,13 @@
-from services.orders import (
-    create_order,
-    update_order,
-    list_orders,
-    list_all_orders,
-    get_order_by_id,
-    OrderCreate,
-    OrderUpdate,
-    PaymentMethod,
-)
-from services.auth import current_user_dep
-from services.auth_admin import current_admin_dep
+from typing import Annotated
 
 from fastapi import APIRouter, Body
+
 from db_connection import SessionDep
-from typing import Annotated
+from services.auth import current_user_dep
+from services.auth_admin import current_admin_dep
+from services.orders import (OrderCreate, OrderUpdate, PaymentMethod,
+                             create_order, get_order_by_id, list_all_orders,
+                             list_orders, update_order)
 
 router = APIRouter(prefix="/orders", tags=["Orders"])
 

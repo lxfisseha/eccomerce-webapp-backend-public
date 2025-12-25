@@ -1,11 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, Form
-
-from services import shop as shop_services
-from db_connection import SessionDep
-from services.auth_admin import current_admin_dep, current_admin_or_user_dep
-
 from typing import Annotated
 
+from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile
+
+from db_connection import SessionDep
+from services import shop as shop_services
+from services.auth_admin import current_admin_dep, current_admin_or_user_dep
 
 router = APIRouter(tags=["shop"])
 

@@ -1,24 +1,15 @@
-from fastapi import APIRouter, HTTPException, Form
-from services.reviews import (
-    ReviewCreate,
-    ReviewUpdate,
-    Review,
-    get_review,
-    get_reviews_for_product,
-    create_review,
-    update_review,
-    delete_review,
-    ReviewImageCreate,
-    add_image_to_review,
-    delete_review_image,
-    ReviewImageResponse,
-)
-from db_connection import SessionDep
-from services.auth import current_user_dep
-from services.auth_admin import current_admin_or_user_dep, current_admin_dep
-
 from typing import Annotated
 
+from fastapi import APIRouter, Form, HTTPException
+
+from db_connection import SessionDep
+from services.auth import current_user_dep
+from services.auth_admin import current_admin_dep, current_admin_or_user_dep
+from services.reviews import (Review, ReviewCreate, ReviewImageCreate,
+                              ReviewImageResponse, ReviewUpdate,
+                              add_image_to_review, create_review,
+                              delete_review, delete_review_image, get_review,
+                              get_reviews_for_product, update_review)
 
 router = APIRouter(prefix="/reviews", tags=["Reviews"])
 

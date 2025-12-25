@@ -8,10 +8,10 @@ Create Date: 2025-12-15 09:53:25.880847
 
 from typing import Sequence, Union
 
-from alembic import op
 import sqlalchemy as sa
 import sqlmodel
 
+from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "f7e04e4f63b6"
