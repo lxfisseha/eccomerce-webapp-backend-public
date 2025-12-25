@@ -1,5 +1,15 @@
 from fastapi import FastAPI
-from routes import shop, auth, admin, products , product_categories, product_images, reviews, cart, orders
+from routes import (
+    shop,
+    auth,
+    admin,
+    products,
+    product_categories,
+    product_images,
+    reviews,
+    cart,
+    orders,
+)
 
 
 app = FastAPI()

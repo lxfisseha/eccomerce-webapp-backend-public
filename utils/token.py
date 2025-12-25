@@ -2,8 +2,9 @@ from datetime import datetime, timedelta
 from fastapi import HTTPException
 from pydantic import BaseModel
 
-from db_models.models import User,Admin
+from db_models.models import User, Admin
 import jwt
+
 
 class Token(BaseModel):
     access_token: str
@@ -21,7 +22,7 @@ ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
 
-def generate_token(user: User)-> Token:
+def generate_token(user: User) -> Token:
     data = TokenData(id=user.id, role="customer")
     to_encode = data.model_dump()
     expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
@@ -30,7 +31,8 @@ def generate_token(user: User)-> Token:
     token = Token(access_token=encoded_jwt, token_type="bearer")
     return token
 
-def generate_admin_token(admin:Admin):
+
+def generate_admin_token(admin: Admin):
     data = TokenData(id=admin.id, role="admin")
     to_encode = data.model_dump()
     expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
@@ -38,6 +40,7 @@ def generate_admin_token(admin:Admin):
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     token = Token(access_token=encoded_jwt, token_type="bearer")
     return token
+
 
 def verify_access_token(token: Token) -> User:
     try:
@@ -47,17 +50,21 @@ def verify_access_token(token: Token) -> User:
         exp = payload.get("exp")
 
         if sub_id is None:
-            raise HTTPException(status_code=401, detail="Could not validate credentials")
+            raise HTTPException(
+                status_code=401, detail="Could not validate credentials"
+            )
         if sub_role is None:
-            raise HTTPException(status_code=401, detail="Could not validate credentials")
+            raise HTTPException(
+                status_code=401, detail="Could not validate credentials"
+            )
         if exp is None:
-            raise HTTPException(status_code=401, detail="Could not validate credentials")
-        if datetime.fromtimestamp(exp) <  datetime.utcnow():
+            raise HTTPException(
+                status_code=401, detail="Could not validate credentials"
+            )
+        if datetime.fromtimestamp(exp) < datetime.utcnow():
             raise HTTPException(status_code=401, detail="Token has expired")
 
         return TokenData(id=sub_id, role=sub_role, exp=exp)
-    
+
     except jwt.exceptions.InvalidTokenError as exception:
         raise HTTPException(status_code=401, detail="Could not validate credentials")
-
-    

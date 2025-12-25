@@ -5,9 +5,11 @@ from fastapi import Depends
 DATABASE_URL = "sqlite:///./eccomerce.db"
 engine = create_engine(DATABASE_URL)
 
+
 def get_test_session():
     with Session(engine) as session:
         return session
+
 
 def get_session():
     try:
@@ -17,5 +19,6 @@ def get_session():
         raise
     finally:
         session.close()
+
 
 SessionDep = Annotated[Session, Depends(get_session)]

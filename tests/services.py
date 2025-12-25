@@ -12,7 +12,7 @@ def test_shop_services():
             shop_logo="path/to/logo.png",
             instagram_link="https://instagram.com/testshop",
             facebook_link="https://facebook.com/testshop",
-            tiktok_link="https://tiktok.com/@testshop"
+            tiktok_link="https://tiktok.com/@testshop",
         )
         new_shop = setup_shop(shop_data, session)
         print("Created Shop:", new_shop)
@@ -20,9 +20,7 @@ def test_shop_services():
         fetched_shop = get_shop(new_shop.id, session)
         print("Fetched Shop:", fetched_shop)
 
-        update_data = ShopUpdate(
-            name="Updated Test Shop"
-        )
+        update_data = ShopUpdate(name="Updated Test Shop")
         updated_shop = update_shop_info(new_shop.id, update_data, session)
         print("Updated Shop:", updated_shop)
 

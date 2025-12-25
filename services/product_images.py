@@ -1,6 +1,5 @@
 from fastapi import HTTPException, UploadFile, Form
 
-
 import shutil
 from pathlib import Path
 import os
@@ -17,7 +16,14 @@ class ProductImageCreate(SQLModel):
     images: list[UploadFile] = Form()
     tags: ImageTags | None = Form(default=None)
 
-def save_image(image:UploadFile, dest_dir:str, file_name: str) -> str:
+
+class ProductImageResponse(SQLModel):
+    product_id: int
+    image_url: str
+    tags: str
+
+
+def save_image(image: UploadFile, dest_dir: str, file_name: str) -> str:
     save_dir = Path(dest_dir)
     save_dir.mkdir(parents=True, exist_ok=True)
 
@@ -29,7 +35,9 @@ def save_image(image:UploadFile, dest_dir:str, file_name: str) -> str:
     return str(file_path.resolve())
 
 
-def create_product_images(image_data: ProductImageCreate, session: Session) -> ProductImage:
+def create_product_images(
+    image_data: ProductImageCreate, session: Session
+) -> list[ProductImage]:
     product_images = []
     product: Product = get_product_by_id(image_data.product_id, session)
     for image in image_data.images:
@@ -38,23 +46,21 @@ def create_product_images(image_data: ProductImageCreate, session: Session) -> P
         if image.size > 1024 * 1024:
             raise HTTPException(status_code=400, detail="Image size exceeds 1 MB limit")
 
-        product_image = ProductImage(product_id=product.id, image_url=None, tags=image_data.tags)
+        product_image = ProductImage(
+            product_id=product.id, image_url=None, tags=image_data.tags
+        )
 
         session.add(product_image)
-        session.commit()
-        session.refresh(product_image)
+        session.flush()
 
         new_file_name = str(product_image.id) + os.path.splitext(image.filename)[1]
 
         file_path = save_image(image, "uploads/product_images", new_file_name)
         product_image.image_url = file_path
 
-        session.add(product_image)
-        session.commit()
-        session.refresh(product_image)
-
         product_images.append(product_image)
 
+    session.commit()
     return product_images
 
 

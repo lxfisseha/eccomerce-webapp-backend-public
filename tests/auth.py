@@ -1,4 +1,13 @@
-from services.auth_admin import AdminCreate, AdminLogin, AdminUpdate, create_admin_account, delete_admin, get_admin_by_id, update_admin, verify_admin_credentials
+from services.auth_admin import (
+    AdminCreate,
+    AdminLogin,
+    AdminUpdate,
+    create_admin_account,
+    delete_admin,
+    get_admin_by_id,
+    update_admin,
+    verify_admin_credentials,
+)
 from services.auth import *
 from db_models.models import OTP
 from sqlmodel import select
@@ -9,27 +18,34 @@ from utils.token import generate_token, verify_access_token, generate_admin_toke
 # def test_admin_signup():
 #     with get_test_session() as session:
 
+
 def test_admin_update():
     with get_test_session() as session:
         admin = get_admin_by_id(1, session)
-        print("Admin before update: ", admin )
-        admin = update_admin(admin.id, AdminUpdate(username="pepi", password="password"),admin, session)
-        print("Updated admin: ", admin )
+        print("Admin before update: ", admin)
+        admin = update_admin(
+            admin.id, AdminUpdate(username="pepi", password="password"), admin, session
+        )
+        print("Updated admin: ", admin)
 
 
 def test_customer_update():
     with get_test_session() as session:
         user = get_user_by_id(6, session)
         print("User before update: ", user)
-        user = update_customer(user.id, UserUpdate(full_name="Erling Halland"), user, session)
+        user = update_customer(
+            user.id, UserUpdate(full_name="Erling Halland"), user, session
+        )
         print("Updated user: ", user)
+
 
 def test_customer_delete():
     with get_test_session() as session:
         user = get_user_by_id(5, session)
         print("User before delete: ", user)
-        delete_customer(user.id, user,session)
+        delete_customer(user.id, user, session)
         print("User after delete: ", user)
+
 
 def test_admin_delete():
     with get_test_session() as session:
@@ -37,21 +53,22 @@ def test_admin_delete():
         print("Admin before delete: ", admin)
         if delete_admin(admin.id, session):
             print("Admin Deleted")
-        
 
 
 def test_admin_signup():
     with get_test_session() as session:
         user_data = AdminCreate(
-            full_name="Alexander",
-            username="alex",
-            password = "password"
+            full_name="Alexander", username="alex", password="password"
         )
         new_admin = create_admin_account(user_data, session)
         print("Created Admin:", new_admin)
+
+
 def test_admin_login():
     with get_test_session() as session:
-        admin = verify_admin_credentials(AdminLogin(username="Bersi", password="password"),session)
+        admin = verify_admin_credentials(
+            AdminLogin(username="Bersi", password="password"), session
+        )
         print("Verified Admin: ", admin)
         if admin:
             token = generate_admin_token(admin)
@@ -64,14 +81,9 @@ def test_admin_login():
             print("Logged in admin: ", verified_admin)
 
 
-
-
 def test_user_signup():
     with get_test_session() as session:
-        user_data = UserCreate(
-            full_name="Bernando silva",
-            phone_number="0968954920"
-        )
+        user_data = UserCreate(full_name="Bernando silva", phone_number="0968954920")
         new_user = create_customer_account(user_data, session)
         print("Created User:", new_user)
 
@@ -87,7 +99,7 @@ def test_user_signup():
         print("Generated Token:", token)
 
         verified_token = verify_access_token(token)
-        print("Verified Token Data:", verified_token,"\n\n\n")
+        print("Verified Token Data:", verified_token, "\n\n\n")
 
         verified_user = get_user_by_id(verified_token.id, session)
         print("Verified User from Token:", verified_user)
@@ -113,10 +125,11 @@ def test_user_login():
         print("Generated Token:", token)
 
         verified_token = verify_access_token(token)
-        print("Verified Token Data:", verified_token,"\n\n\n")
+        print("Verified Token Data:", verified_token, "\n\n\n")
 
         verified_user = get_user_by_id(verified_token.id, session)
         print("Verified User from Token:", verified_user)
+
 
 # test_user_signup()
 # test_user_login()
