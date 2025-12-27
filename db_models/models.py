@@ -183,13 +183,13 @@ class CartItem(SQLModel, table=True):
     product: "Product" = Relationship()
 
 
-class Inventory(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)
-    product_id: int = Field(foreign_key="product.id")
-    quantity: int
-    warehouse_location: str = Field(max_length=200)
-    last_updated: str = Field(
-        sa_column=sa.Column(
-            sa.DateTime, server_default=sa.func.now(), onupdate=sa.func.now()
-        )
-    )
+# class Inventory(SQLModel, table=True):
+#     id: int | None = Field(default=None, primary_key=True)
+#     product_id: int = Field(foreign_key="product.id")
+#     quantity: int
+#     warehouse_location: str = Field(max_length=200)
+#     last_updated: str = Field(
+#         sa_column=sa.Column(
+#             sa.DateTime, server_default=sa.func.now(), onupdate=sa.func.now()
+#         )
+#     )
